@@ -324,3 +324,22 @@ describe("slide-confirm-card-editor: form changes", () => {
 		expect((seen as CustomEvent).detail.config).toBe(editor.config);
 	});
 });
+it("round trips structured names through the HA name selector", async () => {
+	const name = [{ type: "floor" }, { type: "text", text: "" }, { type: "entity" }];
+	const m = await mount(
+		{
+			type: "custom:slide-confirm-card",
+			sliders: [{ entity: "light.room", name, confirm_action: { action: "toggle" } }],
+		},
+		{
+			states: {},
+			callService: async () => undefined,
+			config: { version: "2026.4.0" },
+			formatEntityName: () => "Room",
+		},
+	);
+	const form = m.sliderForms()[0];
+	expect(JSON.stringify(form.schema)).toContain("entity_name");
+	await m.formChange(form, { ...form.data, label: "New" });
+	expect(m.last().sliders?.[0].name).toEqual(name);
+});

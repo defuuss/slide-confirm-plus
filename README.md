@@ -24,7 +24,7 @@ The original card is intentionally simple and dependable. This fork keeps the sa
 Copy `dist/slide-confirm.js` to `/config/www/slide-confirm-plus/slide-confirm.js`, then add it as a Lovelace JavaScript module resource:
 
 ```yaml
-url: /local/slide-confirm-plus/slide-confirm.js?v=2.2.0
+url: /local/slide-confirm-plus/slide-confirm.js?v=2.3.0
 type: module
 ```
 
@@ -35,6 +35,13 @@ variants) before adding the fork resource. Do not register both; whichever loads
 first can silently win. Keep the fork in its own directory, never copy it over the
 official HACS-managed file: an official update would overwrite it. Change the
 `?v=` value after updates, then reload every dashboard browser/app.
+
+## v2.3.0
+
+On Home Assistant 2026.4 and newer, choose a linked slider's name from entity, device,
+area, floor and custom text in the visual editor. Renames update the header and accessible
+label. Fixed text still takes priority. Older clients display the friendly name for structured
+names; use YAML to edit them there.
 
 ## v2.2.0
 
@@ -151,17 +158,17 @@ sliders:
 
 Each slider retains the original action fields:
 
-| Field                   | Required | Description                                                                                              |
-| ----------------------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `name`                  | no       | Text above the slider.                                                                                   |
-| `icon`                  | no       | MDI icon beside the title.                                                                               |
-| `textUnconfirmed`       | no       | Text shown before confirming.                                                                            |
-| `textConfirmed`         | no       | Text shown after confirming.                                                                             |
-| `iconUnconfirmed`       | no       | MDI icon inside the handle before confirming.                                                            |
-| `iconConfirmed`         | no       | MDI icon inside the handle after confirming.                                                             |
-| `confirmation_duration` | no       | Success display time in milliseconds; 500–10,000, default 1,500.                                         |
-| `confirm_action`        | yes      | A Home Assistant dashboard action (`perform-action`, `toggle`, etc.); legacy `call-service` is accepted. |
-| `appearance`            | no       | Appearance options below.                                                                                |
+| Field                   | Required | Description                                                                                                                                                                                              |
+| ----------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                  | no       | Text or HA name parts, e.g. `[{type: area}, {type: entity}]`. On HA 2026.4+ with an entity, use the native name picker. Older clients fall back to the friendly name; use YAML to edit structured names. |
+| `icon`                  | no       | MDI icon beside the title.                                                                                                                                                                               |
+| `textUnconfirmed`       | no       | Text shown before confirming.                                                                                                                                                                            |
+| `textConfirmed`         | no       | Text shown after confirming.                                                                                                                                                                             |
+| `iconUnconfirmed`       | no       | MDI icon inside the handle before confirming.                                                                                                                                                            |
+| `iconConfirmed`         | no       | MDI icon inside the handle after confirming.                                                                                                                                                             |
+| `confirmation_duration` | no       | Success display time in milliseconds; 500–10,000, default 1,500.                                                                                                                                         |
+| `confirm_action`        | yes      | A Home Assistant dashboard action (`perform-action`, `toggle`, etc.); legacy `call-service` is accepted.                                                                                                 |
+| `appearance`            | no       | Appearance options below.                                                                                                                                                                                |
 
 ### `appearance`
 

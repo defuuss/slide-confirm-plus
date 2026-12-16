@@ -24,7 +24,7 @@ export default defineConfig({
 		rollupOptions: {
 			output: {
 				// One file only: no code splitting, no shared chunks.
-				inlineDynamicImports: true,
+				codeSplitting: false,
 				minify: { mangle: true, compress: true, codegen: { removeWhitespace: true } },
 			},
 		},

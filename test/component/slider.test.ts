@@ -739,3 +739,42 @@ describe("slide-confirm-slider: states", () => {
 		expect(prop("--slide-confirm-track-color")).toBe("grey");
 	});
 });
+it("refreshes structured names and accessible text without a state change or action", async () => {
+	const entity = "lock.front_door";
+	const name = [{ type: "area" }, { type: "text", text: " / " }, { type: "device" }];
+	const config = normalizeConfig({
+		type: "custom:slide-confirm-card",
+		sliders: [{ entity, name, confirm_action: { action: "toggle" } }],
+	}).config.sliders[0];
+	const formatEntityName = vi.fn(() => "Hall / Door");
+	const hass = {
+		...hassWith(entity, "locked", { friendly_name: "Door" }),
+		config: { version: "2026.4.0" },
+		formatEntityName,
+	};
+	const { el, events, handle } = await mount(config, hass);
+	expect(formatEntityName).toHaveBeenCalledWith(hass.states[entity], name);
+	expect(handle.getAttribute("aria-label")).toContain("Hall / Door");
+	formatEntityName.mockReturnValue("Entry / Door");
+	el.hass = { ...hass, areas: {} };
+	await el.updateComplete;
+	expect(el.shadowRoot!.querySelector(".name")?.textContent).toBe("Entry / Door");
+	expect(events).toHaveLength(0);
+});
+it("uses legacy names on older HA and recovers when the formatter fails", async () => {
+	const entity = "lock.front_door";
+	const formatEntityName = vi.fn(() => {
+		throw Error("not ready");
+	});
+	const hass = {
+		...hassWith(entity, "locked", { friendly_name: "Door" }),
+		config: { version: "2026.3.9" },
+		formatEntityName,
+	};
+	const { el } = await mount(baseConfig({ entity, name: { type: "device" } }), hass);
+	expect(formatEntityName).not.toHaveBeenCalled();
+	el.hass = { ...hass, config: { version: "2026.12.0" } };
+	await el.updateComplete;
+	expect(formatEntityName).toHaveBeenCalled();
+	expect(el.shadowRoot!.querySelector(".name")?.textContent).toBe("Door");
+});

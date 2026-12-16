@@ -13,6 +13,7 @@ import {
 import { editorStyles } from "./styles/editor.css";
 import type { HomeAssistant, LovelaceCardEditor } from "./types/home-assistant";
 import { clean } from "./util/clean";
+import { hasNameSupport } from "./util/entity-name";
 import { fireEvent } from "./util/fire-event";
 import { loadHaComponents } from "./util/load-ha-components";
 
@@ -115,13 +116,19 @@ export const APPEARANCE_SCHEMA: HaFormSchema[] = [
 	{ name: "handle_position", selector: { select: { options: ["left", "center"] } } },
 ];
 
-export const SLIDER_SCHEMA: HaFormSchema[] = [
+const sliderSchema = (native: boolean, hideName = false): HaFormSchema[] => [
 	{ name: "entity", selector: { entity: {} } },
 	{
 		type: "grid",
 		name: "",
 		schema: [
-			{ name: "name", selector: { text: {} } },
+			...(hideName
+				? []
+				: [
+						native
+							? { name: "name", selector: { entity_name: {} }, context: { entity: "entity" } }
+							: { name: "name", selector: { text: {} } },
+					]),
 			{ name: "icon", selector: { icon: {} }, context: { icon_entity: "entity" } },
 		],
 	},
@@ -248,6 +255,9 @@ export const newSlider = (): SliderConfigInput => ({
 	confirm_action: { action: "perform-action" },
 });
 
+export const SLIDER_SCHEMA = sliderSchema(false);
+const nativeSchema = sliderSchema(true);
+const legacyStructuredSchema = sliderSchema(false, true);
 const sliderTitle = (raw: SliderConfigInput, index: number): string =>
 	(typeof raw.name === "string" && raw.name) ||
 	(typeof raw.text_unconfirmed === "string" && raw.text_unconfirmed) ||
@@ -311,6 +321,13 @@ export class SlideConfirmCardEditor extends LitElement implements LovelaceCardEd
 			}
 		}
 		const cleaned = (clean(next, KEEP, keepEmptyObjects) ?? {}) as CardConfigInput;
+		// Name parts are selector values, not form fields: text: "" is meaningful.
+		if (Array.isArray(cleaned.sliders))
+			cleaned.sliders.forEach((slider, index) => {
+				const name = next.sliders?.[index]?.name;
+				if (name && typeof name === "object" && (!Array.isArray(name) || name.length))
+					slider.name = name;
+			});
 		this.setConfig(cleaned);
 		fireEvent(this, "config-changed", { config: cleaned });
 	}
@@ -450,7 +467,7 @@ export class SlideConfirmCardEditor extends LitElement implements LovelaceCardEd
 						class="slider-form"
 						.hass=${this.hass}
 						.data=${{ ...data, show_header: data.show_header !== false }}
-						.schema=${SLIDER_SCHEMA}
+						.schema=${data.entity && hasNameSupport(this.hass) ? nativeSchema : data.name && typeof data.name === "object" ? legacyStructuredSchema : SLIDER_SCHEMA}
 						.computeLabel=${computeLabel}
 						.computeHelper=${computeHelper}
 						@value-changed=${(ev: CustomEvent<{ value: SliderConfigInput }>) =>

@@ -11,6 +11,7 @@ import {
 	type CardConfigInput,
 	DEFAULTS,
 	SLIDE_DIRECTIONS,
+	type NamePart,
 	type SliderTheme,
 	THEMES,
 	type SlideDirection,
@@ -247,7 +248,23 @@ function normalizeSlider(
 	const style = normalizeStyle(input.style, `${where}.style`, warnings);
 	if (style) config.style = style;
 
-	const name = optionalString(input.name, `${where}.name`);
+	const part = (v: unknown): NamePart => {
+		if (isObject(v)) {
+			const { type, text } = v;
+			if (type === "device" || type === "entity" || type === "area" || type === "floor")
+				return { type };
+			if (type === "text" && typeof text === "string") return { type, text };
+		}
+		throw new ConfigError(`${where}.name must be a string or valid Home Assistant name parts`);
+	};
+	const rawName = input.name;
+	const name = Array.isArray(rawName)
+		? rawName.length
+			? rawName.map(part)
+			: undefined
+		: isObject(rawName)
+			? part(rawName)
+			: optionalString(rawName, `${where}.name`);
 	const icon = optionalString(input.icon, `${where}.icon`);
 	const label = optionalString(input.label, `${where}.label`);
 	const entity = optionalString(input.entity, `${where}.entity`);

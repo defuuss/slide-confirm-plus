@@ -4,6 +4,7 @@ import { classMap } from "lit/directives/class-map.js";
 import { styleMap } from "lit/directives/style-map.js";
 
 import { appearanceVars } from "./config/appearance";
+import { sliderName } from "./util/entity-name";
 import { renderIcon } from "./util/template";
 
 import { DEFAULTS, type ActionConfig, type SliderConfig, type SliderStateConfig } from "./config";
@@ -369,7 +370,7 @@ export class SlideConfirmSlider extends LitElement {
 		const view = this._view();
 		const disabled = this.isDisabled;
 		const stateObj = this._stateObj;
-		const name = c.name ?? (stateObj?.attributes.friendly_name as string | undefined);
+		const name = sliderName(this.hass, stateObj, c.name);
 		const prompt = view.unlisted ? this._stateText() : view.text_unconfirmed;
 
 		const vars: Record<string, string> = {

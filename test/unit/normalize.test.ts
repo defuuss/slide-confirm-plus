@@ -445,3 +445,9 @@ describe("normalizeConfig: show_header and per-state style", () => {
 		expect(config.sliders[0].states!.closed).not.toHaveProperty("style");
 	});
 });
+it("rejects malformed name parts and treats an empty list as unset", () => {
+	expect(() => normalizeConfig(card([slider({ name: [{ type: "text", text: 42 }] })]))).toThrow(
+		ConfigError,
+	);
+	expect(normalizeConfig(card([slider({ name: [] })])).config.sliders[0].name).toBeUndefined();
+});

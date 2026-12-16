@@ -132,10 +132,14 @@ export const STATE_KEYS: readonly (keyof SliderStateConfig)[] = [
 	"style",
 ];
 
+export type NamePart =
+	{ type: "entity" | "device" | "area" | "floor" } | { type: "text"; text: string };
+export type SliderName = string | NamePart | NamePart[];
+
 /** Normalized slider: defaults applied, legacy keys mapped. */
 export interface SliderConfig {
 	appearance?: AppearanceConfig;
-	name?: string;
+	name?: SliderName;
 	icon?: string;
 	label?: string;
 	entity?: string;
@@ -174,7 +178,7 @@ export interface CardConfig {
 export interface SliderConfigInput {
 	appearance?: AppearanceConfig;
 	confirmation_duration?: number;
-	name?: string | null;
+	name?: SliderName | null;
 	icon?: string | null;
 	label?: string | null;
 	entity?: string | null;
